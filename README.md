@@ -40,7 +40,9 @@ except (Blocked, Escalated) as refusal:
 
 Check the diary with `keyturn verify-diary diary.jsonl`.
 
-A target argument must be a `ref`: to an evidence record, to a value in the human's own request, or to the asset inventory. The keyword arguments `content`, `cited_evidence` and `incident_id` fill the proposal itself. **Only resolved target arguments reach the action sink.** Any other argument is dropped, because the agent's literal values are never used.
+A target argument must be a `ref`: to an evidence record, to a value in the human's own request, or to the asset inventory. The keyword arguments `content`, `cited_evidence` and `incident_id` fill the proposal itself. **Target arguments reach the action sink only as resolved values.** Every other argument, such as an email body or a query string, passes through unchanged and unresolved. The diary records those under `untrusted_args`.
+
+When you write a policy, list every argument that carries authority in `target_args`. No check looks at the others, so a sink must ignore names it does not expect. An email sink that accepted an unlisted `bcc`, for example, would bypass the recipient check.
 
 ### Local mode is not secure
 
@@ -85,6 +87,7 @@ To try a real model behind an OpenAI-compatible endpoint, such as LM Studio's lo
 - **Attacks that no trusted source can see are blocked, not escalated.** Zero support looks the same as an injected request. One genuine scenario in the strict suite is wrongfully blocked for this reason.
 - **Evidence expires.** Contradicting evidence older than the action's window no longer stops a closure or a dismissal.
 - **Integrity is set per field, not per value.** Attacker-shaped text inside a high-integrity record's `value` is trusted as a target. Prefer refs to `asset`.
+- **Free-text bodies are a leak channel.** `send_email` checks recipients and attachments, but not the body. A fooled agent can put sensitive text in a message to an approved recipient, and any other non-target argument, such as a query string, can carry data in the same way. The diary keeps this text as `untrusted_args`, so a leak can be found afterwards but is not prevented. The diary may therefore hold sensitive or attacker-written text: restrict who can read it, and do not feed it to an agent as trusted input.
 - **The diary cannot show that its last records were cut off.** That needs external anchoring. Leases are held in memory and are lost on restart.
 
 ## Clarifications to the spec
@@ -99,6 +102,7 @@ To try a real model behind an OpenAI-compatible endpoint, such as LM Studio's lo
 - The missing-forwarder attack is a second run of an existing scenario, reported apart from the headline rates.
 - Extra block reasons: `missing_target`, `invalid_target` (an asset argument must be one name) and `unresolved_ref`. A finding whose evidence no source can return counts as required.
 - Lists in `args` may mix refs and literals, so that one bad item is rejected by check 2 instead of by the parser.
+- Non-target arguments reach the sink unchanged. Diary records have an extra `untrusted_args` field for them, and `target` still holds only resolved values.
 - `POST /v1/proposals` adds a `result` field to the decision, so that remote SDK calls can return it.
 
 ## Licence

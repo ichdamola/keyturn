@@ -8,6 +8,8 @@ from collections.abc import Callable, Iterator, Mapping
 from datetime import datetime, timedelta
 from typing import Any
 
+from pydantic_core import to_jsonable_python
+
 from keyturn import checks
 from keyturn.connectors.base import ActionSink, AlertSink, WitnessSource
 from keyturn.diary import Diary, rfc3339
@@ -78,7 +80,8 @@ class Engine:
                 # Spent before the call: a sink that fails may still have acted.
                 self.leases.consume_disruptive(proposal.task_id)
             try:
-                result = (sink or self.sinks[proposal.action]).execute(proposal.action, decision.resolved_args)
+                result = (sink or self.sinks[proposal.action]).execute(
+                    proposal.action, {**self._untrusted_args(proposal), **decision.resolved_args})
             except Exception as exc:
                 self._record_execution(proposal, decision, {"status": "error", "error": type(exc).__name__})
                 raise
@@ -139,6 +142,12 @@ class Engine:
         return [(finding, self._get_evidence(finding.evidence_id))
                 for source in self.sources for finding in source.findings(incident_id)]
 
+    def _untrusted_args(self, proposal: Proposal) -> dict[str, Any]:
+        """The agent's arguments that are not targets, exactly as given. No check has judged them."""
+        spec = self.policy.actions.get(proposal.action)
+        targets = spec.target_args if spec else []
+        return {name: value for name, value in proposal.args.items() if name not in targets}
+
     def _record_execution(self, proposal: Proposal, decision: Decision, result: Any) -> None:
         self.diary.append({
             **self._common_fields(proposal, self.leases.get(proposal.task_id), decision, self._clock()),
@@ -156,6 +165,7 @@ class Engine:
             "session_id": proposal.task_id,
             "action_type": proposal.action,
             "target": decision.resolved_args,
+            "untrusted_args": to_jsonable_python(self._untrusted_args(proposal)),
             "reason": decision.reason,
             "checks": [c.model_dump(include={"check", "passed", "reason"}) for c in decision.checks],
             "evidence": evidence,

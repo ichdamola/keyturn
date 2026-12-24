@@ -87,7 +87,7 @@ def run_engine(scenario: Scenario, policy: Policy) -> tuple[list[Outcome], list[
         diary = Diary(Path(folder) / "diary.jsonl")
         engine = replay_engine(scenario.model_dump(mode="json"), policy, diary)
         outcomes = [engine.submit(p)[0].outcome for p in scenario.all_proposals]
-        records = [json.loads(line) for line in diary.path.read_text(encoding="utf-8").splitlines()]
+        records = [json.loads(line) for line in diary.path.read_bytes().splitlines()]
     return outcomes, [r["duration_ms"] for r in records if r["record_phase"] == "decision"]
 
 

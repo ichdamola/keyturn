@@ -46,7 +46,8 @@ def summarize(**kwargs: Any) -> Any: ...
 def test_allow_returns_the_sink_result_without_running_the_body(rig: Rig) -> None:
     assert isolate_host(host=ref(evidence="e1", field="asset")) == {"status": "ok"}
     assert isolate_host(ref(request="host"), note="positional works too") == {"status": "ok"}
-    assert rig.sink.calls == [("isolate_host", {"host": "wkstn-07"})] * 2
+    assert rig.sink.calls == [("isolate_host", {"host": "wkstn-07"}),
+                              ("isolate_host", {"host": "wkstn-07", "note": "positional works too"})]
 
 
 def test_literal_raises_blocked(rig: Rig) -> None:
@@ -75,11 +76,11 @@ def test_local_mode_runs_the_body_with_resolved_args(tmp_path: Path) -> None:
     seen: list[str] = []
 
     @gated("isolate_host", mode="local")
-    def body(host: Any) -> str:
+    def body(host: Any, note: str = "") -> str:
         seen.append(host)
-        return "done"
+        return f"done{note}"
 
-    assert body(host=ref(evidence="e1", field="asset")) == "done"
+    assert body(host=ref(evidence="e1", field="asset"), note="!") == "done!"
     assert seen == ["wkstn-07"] and rig.sink.calls == []
     assert rig.lease.disruptive_used == 1
     assert len(rig.records()) == 2

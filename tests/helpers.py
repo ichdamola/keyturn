@@ -85,4 +85,4 @@ class Rig:
                              {name: self.sink for name in policy.actions}, self.alerts, self.diary, clock=lambda: NOW)
 
     def records(self) -> list[dict]:
-        return [json.loads(line) for line in self.diary.path.read_text().splitlines()]
+        return [json.loads(line) for line in self.diary.path.read_bytes().splitlines()]
