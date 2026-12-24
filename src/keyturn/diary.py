@@ -11,6 +11,7 @@ import json
 import os
 import threading
 import uuid
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -20,6 +21,10 @@ from keyturn.canonical import canonical_json, sha256_hex
 from keyturn.models import utcnow
 
 GENESIS_HASH = "0" * 64
+
+
+def rfc3339(time: datetime) -> str:
+    return time.isoformat().replace("+00:00", "Z")
 
 
 class DiaryError(Exception):
@@ -46,7 +51,7 @@ class Diary:
         with self._lock:
             body = {
                 "record_id": str(uuid.uuid4()),
-                "timestamp": utcnow().isoformat().replace("+00:00", "Z"),
+                "timestamp": rfc3339(utcnow()),
                 **record,
                 "prev_hash": self._last_hash,
             }

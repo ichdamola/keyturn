@@ -12,6 +12,9 @@ from keyturn.canonical import canonical_json, sha256_hex
 from keyturn.models import FieldSpec, Integrity, RefKind
 
 DEFAULT_TIER = 3
+ASSET_ARGS = frozenset({"host", "account", "ip", "asset"})
+"""Target arguments that name an asset. The others (alert ids, recipients) do not."""
+
 FILES = ("write_path_map", "actions", "assets")
 
 
@@ -91,8 +94,8 @@ class ActionSpec(_Strict):
             raise ValueError("a privileged action must set k")
         if self.target_args and not self.target_sources:
             raise ValueError("target_sources must not be empty when target_args are set")
-        if self.k > 0 and not self.target_args:
-            raise ValueError("k > 0 needs a target argument to corroborate")
+        if self.k > 0 and not ASSET_ARGS.intersection(self.target_args):
+            raise ValueError(f"k > 0 needs a target argument that names an asset: {sorted(ASSET_ARGS)}")
         if (self.k > 0 or self.coverage) and self.evidence is None:
             raise ValueError("k > 0 or coverage needs an evidence block")
         gates_visibility = self.coverage or (self.visibility_reducing and self.k > 0)
