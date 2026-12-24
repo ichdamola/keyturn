@@ -4,12 +4,16 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 from keyturn.models import UtcDatetime
 
 
-class Lease(BaseModel):
+class LeaseGrant(BaseModel):
+    """What a human decides when granting a lease."""
+
+    model_config = ConfigDict(extra="forbid")
+
     lease_id: str
     task_id: str
     principal: str
@@ -18,8 +22,14 @@ class Lease(BaseModel):
     asset_scope: list[str] | Literal["*"]
     expires_at: UtcDatetime
     disruptive_budget: int = 3
-    disruptive_used: int = 0
     request_values: dict[str, str | list[str]] = {}
+    """Values from the human's own request."""
+
+
+class Lease(LeaseGrant):
+    """A grant plus the state the gateway keeps about it."""
+
+    disruptive_used: int = 0
     closed: bool = False
 
 

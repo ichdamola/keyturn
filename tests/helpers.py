@@ -85,6 +85,4 @@ class Rig:
                              {name: self.sink for name in policy.actions}, self.alerts, self.diary, clock=lambda: NOW)
 
     def records(self) -> list[dict]:
-        if not self.diary.path.exists():
-            return []
         return [json.loads(line) for line in self.diary.path.read_text().splitlines()]

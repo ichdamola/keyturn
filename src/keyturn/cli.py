@@ -3,10 +3,19 @@
 from __future__ import annotations
 
 import argparse
+import json
 from collections.abc import Sequence
+from pathlib import Path
+
+import uvicorn
 
 import keyturn
+from keyturn.connectors.replay import RecordingAlertSink, replay_engine
 from keyturn.diary import Diary
+from keyturn.engine import Engine
+from keyturn.leases import LeaseStore
+from keyturn.policy import load_policy
+from keyturn.server import create_app
 
 
 def _verify_diary(args: argparse.Namespace) -> int:
@@ -22,6 +31,17 @@ def _verify_diary(args: argparse.Namespace) -> int:
     return 1
 
 
+def _serve(args: argparse.Namespace) -> int:
+    policy, diary = load_policy(args.policy), Diary(args.diary)
+    if args.scenario:
+        engine = replay_engine(json.loads(Path(args.scenario).read_text(encoding="utf-8")), policy, diary)
+    else:
+        print("No --scenario given: there are no witness sources, so nothing can be corroborated.")
+        engine = Engine(policy, LeaseStore(), [], {}, RecordingAlertSink(), diary)
+    uvicorn.run(create_app(engine), host=args.host, port=args.port)
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="keyturn")
     parser.add_argument("--version", action="version", version=keyturn.__version__)
@@ -30,6 +50,14 @@ def build_parser() -> argparse.ArgumentParser:
     verify = commands.add_parser("verify-diary", help="check a diary's hash chain")
     verify.add_argument("path")
     verify.set_defaults(run=_verify_diary)
+
+    serve = commands.add_parser("serve", help="run the HTTP API (development use, no authentication)")
+    serve.add_argument("--policy", required=True, help="policy directory")
+    serve.add_argument("--diary", required=True, help="diary file")
+    serve.add_argument("--scenario", help="scenario file to replay as telemetry")
+    serve.add_argument("--host", default="127.0.0.1")
+    serve.add_argument("--port", type=int, default=8080)
+    serve.set_defaults(run=_serve)
     return parser
 
 

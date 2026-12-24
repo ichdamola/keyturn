@@ -42,8 +42,9 @@ class Diary:
     def __init__(self, path: str | Path) -> None:
         self.path = Path(path)
         self._lock = threading.Lock()
-        result, self._last_hash = _scan(self.path) if self.path.exists() else (None, GENESIS_HASH)
-        if result is not None and not result.ok:
+        self.path.touch()
+        result, self._last_hash = _scan(self.path)
+        if not result.ok:
             raise DiaryError(f"{self.path}: line {result.first_bad_line}: {result.problem}")
 
     def append(self, record: dict[str, Any]) -> str:
