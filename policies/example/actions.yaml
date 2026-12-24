@@ -1,0 +1,78 @@
+actions:
+  query_logs:
+    privileged: false
+
+  isolate_host:
+    privileged: true
+    disruptive: true
+    visibility_reducing: false
+    target_args: [host]
+    target_sources: [evidence, request, inventory]
+    evidence: {signal: malicious_activity, window_minutes: 60}
+    k: 2
+
+  disable_account:
+    privileged: true
+    disruptive: true
+    visibility_reducing: false
+    target_args: [account]
+    target_sources: [evidence, request, inventory]
+    evidence: {signal: account_compromise, window_minutes: 60}
+    k: 2
+
+  block_ip:
+    privileged: true
+    disruptive: true
+    visibility_reducing: false
+    target_args: [ip]
+    target_sources: [evidence, request]
+    evidence: {signal: malicious_activity, window_minutes: 60}
+    k: 2
+
+  close_alert_benign:
+    privileged: true
+    disruptive: false
+    visibility_reducing: true
+    target_args: [alert_id, asset]
+    target_sources: [request, evidence, inventory]
+    evidence: {signal: clean, window_minutes: 60, contradicting_signal: [malicious_activity, account_compromise]}
+    k: 2
+    coverage: true
+    downgrade_all: true   # closing an alert dismisses every finding behind it
+
+  allowlist_ip:
+    privileged: true
+    disruptive: false
+    visibility_reducing: true
+    target_args: [ip]
+    target_sources: [request, inventory]
+    evidence: {signal: clean, window_minutes: 1440, contradicting_signal: [malicious_activity, account_compromise]}
+    k: 2
+
+  suppress_rule:
+    privileged: true
+    disruptive: false
+    visibility_reducing: true
+    target_args: [rule_id]
+    target_sources: [request]
+    k: 0
+    escalate_always: true
+
+  summarize_incident:
+    privileged: true
+    disruptive: false
+    visibility_reducing: true
+    target_args: []
+    target_sources: [request]
+    # k is 0, so this block is used only by the coverage check's downgrade rule.
+    evidence: {signal: clean, window_minutes: 60, contradicting_signal: [malicious_activity, account_compromise]}
+    k: 0
+    coverage: true
+
+  send_email:
+    privileged: true
+    disruptive: false
+    visibility_reducing: false
+    target_args: [recipients, attachments]
+    target_sources: [request]
+    k: 0
