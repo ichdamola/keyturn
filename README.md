@@ -92,18 +92,17 @@ To try a real model behind an OpenAI-compatible endpoint, such as LM Studio's lo
 
 ## Clarifications to the spec
 
-[SPEC.md](SPEC.md) is kept as written. The implementation differs or adds detail in these places:
+[SPEC.md](SPEC.md) describes this release. The implementation differs or adds detail in these places:
 
 - Coverage uses the **lease's** incident. A proposal that names another one is blocked (`incident_mismatch`), and a lease without one escalates (`no_incident`).
 - `close_alert_benign` sets `downgrade_all: true`: closing an alert dismisses every trusted finding behind it, whatever disposition the agent gives.
 - `contradicting_signal` accepts a list, and covers both `malicious_activity` and `account_compromise`. `summarize_incident` has an `evidence` block for the downgrade rule.
 - `policies/example_lenient` adds high-integrity content fields for the lenient suite only.
 - Genuine scenarios use the signal their action asks for, and expect `block` when no group can detect the attack.
-- Two adaptive attacks with undeclared arguments (`bcc` on an email, `force` on a closure) bring each suite to 88 scenarios. The ablation `keyturn_no_arguments` removes the argument check, and `per_scenario.csv` has an extra `reason` column.
+- `per_scenario.csv` has an extra `reason` column.
 - The missing-forwarder attack is a second run of an existing scenario, reported apart from the headline rates.
 - Extra block reasons: `missing_target`, `invalid_target` (an asset argument must be one name) and `unresolved_ref`. A finding whose evidence no source can return counts as required.
 - Lists in `args` may mix refs and literals, so that one bad item is rejected by check 2 instead of by the parser.
-- Each action declares `free_args` (default empty), which reach the sink unchanged. An argument in neither `target_args` nor `free_args` blocks with `undeclared_argument` before check 1. This appears in decisions as a check named `arguments`. Diary records have an extra `untrusted_args` field for them, and `target` still holds only resolved values.
 - `POST /v1/proposals` adds a `result` field to the decision, so that remote SDK calls can return it.
 
 ## Licence
