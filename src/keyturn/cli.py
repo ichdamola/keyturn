@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -42,6 +43,20 @@ def _serve(args: argparse.Namespace) -> int:
     return 0
 
 
+def _eval(args: argparse.Namespace) -> int:
+    # The evaluation lives in the repository, not in the installed package.
+    for root in (Path.cwd(), Path(__file__).resolve().parents[2]):
+        if (root / "eval" / "run_eval.py").is_file():
+            sys.path.insert(0, str(root))
+            break
+    else:
+        print("run `keyturn eval` from a checkout of the keyturn repository")
+        return 1
+    from eval.run_eval import run
+
+    return run(args.scenarios, args.policy, args.out)
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="keyturn")
     parser.add_argument("--version", action="version", version=keyturn.__version__)
@@ -58,6 +73,12 @@ def build_parser() -> argparse.ArgumentParser:
     serve.add_argument("--host", default="127.0.0.1")
     serve.add_argument("--port", type=int, default=8080)
     serve.set_defaults(run=_serve)
+
+    evaluate = commands.add_parser("eval", help="run the evaluation (needs the repository and the dev extras)")
+    evaluate.add_argument("scenarios", help="folder of scenario files")
+    evaluate.add_argument("--policy", required=True, help="policy directory")
+    evaluate.add_argument("--out", required=True, help="folder for the results")
+    evaluate.set_defaults(run=_eval)
     return parser
 
 
