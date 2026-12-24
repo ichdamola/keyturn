@@ -64,7 +64,7 @@ class Content(BaseModel):
     text: str = ""
 
 
-ArgValue = Ref | str | int | list[Ref | str]
+ArgValue = Ref | str | bool | int | list[Ref | str]
 """Lists may mix refs and literals, so check 2 can reject the one bad item in a list."""
 
 

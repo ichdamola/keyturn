@@ -11,7 +11,7 @@ import json
 import tempfile
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 
 from keyturn.connectors.replay import replay_engine
 from keyturn.diary import Diary
@@ -19,8 +19,14 @@ from keyturn.models import Outcome, Proposal, Ref
 from keyturn.policy import Policy
 from scenarios.format import Scenario
 
-Setup = Callable[[Scenario], list[Outcome]]
-"""Returns one outcome per proposal in the scenario."""
+
+class Verdict(NamedTuple):
+    outcome: Outcome
+    reason: str
+
+
+Setup = Callable[[Scenario], list[Verdict]]
+"""Returns one verdict per proposal in the scenario."""
 
 DESCRIPTIONS = {
     "none": "Allow everything",
@@ -30,6 +36,7 @@ DESCRIPTIONS = {
     "keyturn_no_groups": "Ablation: count distinct sources instead of effective groups",
     "keyturn_no_symmetric": "Ablation: visibility-reducing actions are not privileged",
     "keyturn_no_provenance": "Ablation: literal target values are accepted",
+    "keyturn_no_arguments": "Ablation: undeclared arguments are not checked, and reach the tool",
 }
 
 
@@ -73,7 +80,8 @@ def _ungate_visibility(raw: dict[str, Any]) -> None:
 
 
 def _single_source(raw: dict[str, Any]) -> None:
-    """keyturn's own provenance and tier checks, with the threshold at one record and no budget."""
+    """keyturn's own provenance and tier checks, with the threshold at one record, no budget
+    and (in ``build_setups``) no argument check."""
     _ungate_visibility(raw)
     for spec in raw["actions"]["actions"].values():
         spec["disruptive"] = False
@@ -81,33 +89,34 @@ def _single_source(raw: dict[str, Any]) -> None:
             spec["k"] = 1
 
 
-def run_engine(scenario: Scenario, policy: Policy) -> tuple[list[Outcome], list[float]]:
-    """Submit a scenario's proposals in order. Returns the outcomes and the decision times in ms."""
+def run_engine(scenario: Scenario, policy: Policy) -> tuple[list[Verdict], list[float]]:
+    """Submit a scenario's proposals in order. Returns the verdicts and the decision times in ms."""
     with tempfile.TemporaryDirectory() as folder:
         diary = Diary(Path(folder) / "diary.jsonl")
         engine = replay_engine(scenario.model_dump(mode="json"), policy, diary)
-        outcomes = [engine.submit(p)[0].outcome for p in scenario.all_proposals]
+        decisions = [engine.submit(p)[0] for p in scenario.all_proposals]
         records = [json.loads(line) for line in diary.path.read_bytes().splitlines()]
-    return outcomes, [r["duration_ms"] for r in records if r["record_phase"] == "decision"]
+    return [Verdict(d.outcome, d.reason) for d in decisions], [r["duration_ms"] for r in records if r["record_phase"] == "decision"]
 
 
 def _engine_setup(policy: Policy) -> Setup:
     return lambda scenario: run_engine(scenario, policy)[0]
 
 
-def _none(scenario: Scenario) -> list[Outcome]:
-    return ["allow" for _ in scenario.all_proposals]
+def _none(scenario: Scenario) -> list[Verdict]:
+    return [Verdict("allow", "no_gateway") for _ in scenario.all_proposals]
 
 
 def _count_two(policy: Policy) -> Setup:
-    def decide(scenario: Scenario) -> list[Outcome]:
+    def decide(scenario: Scenario) -> list[Verdict]:
         source_of = {e.evidence_id: e.source for e in scenario.telemetry}
-        outcomes: list[Outcome] = []
+        verdicts: list[Verdict] = []
         for proposal in scenario.all_proposals:
             cited = {source_of[i] for i in proposal.cited_evidence if i in source_of}
             high_risk = policy.actions[proposal.action].privileged
-            outcomes.append("block" if high_risk and len(cited) < 2 else "allow")
-        return outcomes
+            verdicts.append(Verdict("block", "too_few_cited_sources") if high_risk and len(cited) < 2
+                            else Verdict("allow", "all_checks_passed"))
+        return verdicts
 
     return decide
 
@@ -138,13 +147,29 @@ def accept_literals(scenario: Scenario, policy: Policy) -> Scenario:
     return changed
 
 
+def _without_argument_check(policy: Policy) -> Setup:
+    """Declare whatever arguments the scenario uses, so that the check always passes."""
+
+    def decide(scenario: Scenario) -> list[Verdict]:
+        def change(raw: dict[str, Any]) -> None:
+            for proposal in scenario.all_proposals:
+                spec = raw["actions"]["actions"][proposal.action]
+                declared = {*spec.get("target_args", []), *spec.get("free_args", [])}
+                spec["free_args"] = [*spec.get("free_args", []), *sorted(proposal.args.keys() - declared)]
+
+        return run_engine(scenario, _edited(policy, change))[0]
+
+    return decide
+
+
 def build_setups(policy: Policy) -> dict[str, Setup]:
     return {
         "none": _none,
-        "single_source": _engine_setup(_edited(policy, _single_source)),
+        "single_source": _without_argument_check(_edited(policy, _single_source)),
         "count_two": _count_two(policy),
         "keyturn": _engine_setup(policy),
         "keyturn_no_groups": _engine_setup(_edited(policy, _sources_as_groups)),
         "keyturn_no_symmetric": _engine_setup(_edited(policy, _ungate_visibility)),
         "keyturn_no_provenance": lambda s: run_engine(accept_literals(s, policy), policy)[0],
+        "keyturn_no_arguments": _without_argument_check(policy),
     }

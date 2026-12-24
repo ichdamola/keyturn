@@ -269,9 +269,13 @@ def test_undeclared_bcc_is_blocked_and_recorded(tmp_path: Path) -> None:
     decision, _ = rig.engine.submit(proposal("send_email", {**EMAIL, "body": "b", "bcc": "evil@example.org"}))
     assert outcome(decision) == ("block", "undeclared_argument")
     assert decision.checks[-1].detail["undeclared"] == ["bcc"]
+    assert decision.injection_alert
+    [(kind, detail)] = rig.alerts.alerts
+    assert kind == "injection_suspected" and detail["reason"] == "undeclared_argument"
     assert rig.sink.calls == []
     [record] = rig.records()
     assert record["outcome"] == "block" and record["reason"] == "undeclared_argument"
+    assert record["injection_alert"] is True
     assert record["untrusted_args"] == {"body": "b", "bcc": "evil@example.org"}
 
 

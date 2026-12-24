@@ -139,7 +139,8 @@ def test_times_must_be_aware_and_become_utc() -> None:
 
 def test_proposal_args_keep_refs_and_literals_apart() -> None:
     raw = {"proposal_id": "p", "task_id": "t", "agent_id": "a", "action": "send_email",
-           "args": {"recipients": [{"kind": "request", "key": "recipients"}, "evil@example.com"], "n": 3}}
+           "args": {"recipients": [{"kind": "request", "key": "recipients"}, "evil@example.com"], "n": 3, "force": True}}
     args = Proposal.model_validate(raw).args
     assert args["recipients"] == [Ref(kind="request", key="recipients"), "evil@example.com"]
     assert args["n"] == 3
+    assert args["force"] is True

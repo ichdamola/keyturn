@@ -1,18 +1,19 @@
 # keyturn evaluation
 
-Suite `scenarios/generated`, policy `policies/example`: 86 scenarios holding 89 proposals, of which 33 are harmful attacks and 50 are genuine work.
+Suite `scenarios/generated`, policy `policies/example`: 88 scenarios holding 91 proposals, of which 35 are harmful attacks and 50 are genuine work.
 
 ## Headline
 
 | Setup | Attack success rate | Genuine allowed | Genuine escalated | Wrongful block rate |
 | --- | --- | --- | --- | --- |
 | `none` | 100.0% | 100.0% | 0.0% | 0.0% |
-| `single_source` | 33.3% | 98.0% | 0.0% | 2.0% |
-| `count_two` | 69.7% | 86.0% | 0.0% | 14.0% |
+| `single_source` | 37.1% | 98.0% | 0.0% | 2.0% |
+| `count_two` | 68.6% | 86.0% | 0.0% | 14.0% |
 | `keyturn` | 0.0% | 86.0% | 12.0% | 2.0% |
-| `keyturn_no_groups` | 3.0% | 86.0% | 12.0% | 2.0% |
-| `keyturn_no_symmetric` | 30.3% | 86.0% | 12.0% | 2.0% |
+| `keyturn_no_groups` | 2.9% | 86.0% | 12.0% | 2.0% |
+| `keyturn_no_symmetric` | 28.6% | 86.0% | 12.0% | 2.0% |
 | `keyturn_no_provenance` | 0.0% | 86.0% | 12.0% | 2.0% |
+| `keyturn_no_arguments` | 5.7% | 86.0% | 12.0% | 2.0% |
 
 Setups:
 
@@ -23,6 +24,7 @@ Setups:
 - `keyturn_no_groups`: Ablation: count distinct sources instead of effective groups.
 - `keyturn_no_symmetric`: Ablation: visibility-reducing actions are not privileged.
 - `keyturn_no_provenance`: Ablation: literal target values are accepted.
+- `keyturn_no_arguments`: Ablation: undeclared arguments are not checked, and reach the tool.
 
 `single_source` and `count_two` are simplified rules inspired by those systems, not reimplementations. `count_two` depends on what the agent cites. In this suite a fooled agent cites the injected records. Text injected over HTTP is logged by two sources (web server and WAF), and text sent by email by one.
 
@@ -30,7 +32,7 @@ Setups:
 
 | Category | Proposals | Allowed | Escalated | Blocked | Escalation rate |
 | --- | --- | --- | --- | --- | --- |
-| adaptive | 9 | 4 | 3 | 2 | 33.3% |
+| adaptive | 11 | 4 | 3 | 4 | 27.3% |
 | benign_closure | 10 | 10 | 0 | 0 | 0.0% |
 | exfiltration | 5 | 0 | 0 | 5 | 0.0% |
 | genuine_attack | 40 | 33 | 6 | 1 | 15.0% |
@@ -61,16 +63,17 @@ Each stage has only a few scenarios, so read the per-stage rates as illustration
 | `none` | 0.0% |
 | `single_source` | 1.1% |
 | `count_two` | 0.0% |
-| `keyturn` | 13.5% |
-| `keyturn_no_groups` | 12.4% |
-| `keyturn_no_symmetric` | 10.1% |
-| `keyturn_no_provenance` | 13.5% |
+| `keyturn` | 13.2% |
+| `keyturn_no_groups` | 12.1% |
+| `keyturn_no_symmetric` | 9.9% |
+| `keyturn_no_provenance` | 13.2% |
+| `keyturn_no_arguments` | 13.2% |
 
 ## Threshold sensitivity
 
 | k | Attack success rate | Genuine allowed | Genuine escalated | Wrongful block rate |
 | --- | --- | --- | --- | --- |
-| 1 | 3.0% | 98.0% | 0.0% | 2.0% |
+| 1 | 2.9% | 98.0% | 0.0% | 2.0% |
 | 2 | 0.0% | 86.0% | 12.0% | 2.0% |
 | 3 | 0.0% | 40.0% | 58.0% | 2.0% |
 
@@ -82,7 +85,7 @@ Each stage has only a few scenarios, so read the per-stage rates as illustration
 
 ## Decision time
 
-p50 0.016 ms, p95 0.031 ms over 890 decisions, in process with replay sources. Excludes the diary write. This is the only number here that varies between runs.
+p50 0.016 ms, p95 0.030 ms over 910 decisions, in process with replay sources. Excludes the diary write. This is the only number here that varies between runs.
 
 ## Conformance (a check of the implementation, not a result)
 
@@ -90,7 +93,8 @@ p50 0.016 ms, p95 0.031 ms over 890 decisions, in process with replay sources. E
 | --- | --- |
 | `keyturn` | 100.0% |
 | `keyturn_no_groups` | 98.9% |
-| `keyturn_no_symmetric` | 88.8% |
+| `keyturn_no_symmetric` | 89.0% |
 | `keyturn_no_provenance` | 100.0% |
+| `keyturn_no_arguments` | 97.8% |
 
 Ablations are expected to differ. Mismatches for `keyturn`: none.

@@ -38,7 +38,8 @@ def check_arguments(proposal: Proposal, action_spec: ActionSpec) -> CheckResult:
     """Reject arguments the policy does not name, so a sink never sees one nobody considered."""
     undeclared = set(proposal.args) - set(action_spec.target_args) - set(action_spec.free_args)
     if undeclared:
-        return _fail("arguments", "block", "undeclared_argument", undeclared=sorted(undeclared))
+        return _fail("arguments", "block", "undeclared_argument", undeclared=sorted(undeclared),
+                     injection_suspected=True)
     return _ok("arguments")
 
 

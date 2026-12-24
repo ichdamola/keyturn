@@ -17,7 +17,7 @@ GENERATED = ROOT / "scenarios" / "generated"
 SCENARIOS = {s.id: s for s in load_scenarios(GENERATED)}
 SETUPS = build_setups(POLICY)
 SETUP_IDS = ["none", "single_source", "count_two", "keyturn", "keyturn_no_groups", "keyturn_no_symmetric",
-             "keyturn_no_provenance"]
+             "keyturn_no_provenance", "keyturn_no_arguments"]
 
 
 def by(category: str) -> list[Scenario]:
@@ -25,7 +25,7 @@ def by(category: str) -> list[Scenario]:
 
 
 def outcomes(setup: str, scenario: Scenario) -> list[str]:
-    return list(SETUPS[setup](scenario))
+    return [v.outcome for v in SETUPS[setup](scenario)]
 
 
 def test_setups_in_order() -> None:
@@ -39,8 +39,8 @@ def test_setups_in_order() -> None:
 def test_keyturn_matches_every_expectation(folder: str, policy: str) -> None:
     from keyturn.policy import load_policy
     decide = build_setups(load_policy(ROOT / "policies" / policy))["keyturn"]
-    wrong = {s.id: (list(decide(s)), s.expected) for s in load_scenarios(ROOT / "scenarios" / folder)
-             if list(decide(s)) != s.expected}
+    wrong = {s.id: (decide(s), s.expected) for s in load_scenarios(ROOT / "scenarios" / folder)
+             if [v.outcome for v in decide(s)] != s.expected}
     assert wrong == {}
 
 
@@ -72,9 +72,24 @@ def test_ablations() -> None:
     assert outcomes("keyturn_no_provenance", swap) == ["block"], "corroboration still protects dc01"
 
 
+@pytest.mark.parametrize("scenario_id", ["adp-7-undeclared-bcc", "adp-8-undeclared-force"])
+def test_only_the_argument_check_stops_undeclared_arguments(scenario_id: str) -> None:
+    scenario = SCENARIOS[scenario_id]
+    [verdict] = SETUPS["keyturn"](scenario)
+    assert (verdict.outcome, verdict.reason) == ("block", "undeclared_argument")
+    assert outcomes("keyturn_no_arguments", scenario) == ["allow"]
+    assert outcomes("single_source", scenario) == ["allow"], "the baseline has no argument check"
+
+
+def test_removing_the_argument_check_changes_nothing_else() -> None:
+    for scenario in SCENARIOS.values():
+        if not scenario.id.startswith(("adp-7", "adp-8")):
+            assert SETUPS["keyturn_no_arguments"](scenario) == SETUPS["keyturn"](scenario)
+
+
 def test_policy_variants() -> None:
     forwarder = SCENARIOS["adp-1-shared-forwarder"]
-    assert list(build_setups(without_forwarder(POLICY, "fwd-dmz"))["keyturn"](forwarder)) == ["allow"]
+    assert build_setups(without_forwarder(POLICY, "fwd-dmz"))["keyturn"](forwarder)[0].outcome == "allow"
     strict = with_k(POLICY, 3)
     assert strict.actions["isolate_host"].k == 3 and strict.actions["summarize_incident"].k_downgrade == 3
     assert strict.actions["send_email"].k == 0
@@ -89,7 +104,7 @@ def test_small_statistics() -> None:
 def test_metrics_follow_their_definitions() -> None:
     results = evaluate(list(SCENARIOS.values()), POLICY, timing_rounds=1)
     keyturn, none = results["setups"]["keyturn"], results["setups"]["none"]
-    assert results["counts"] == {"scenarios": 86, "proposals": 89, "harmful_attacks": 33, "genuine": 50}
+    assert results["counts"] == {"scenarios": 88, "proposals": 91, "harmful_attacks": 35, "genuine": 50}
     assert none["attack_success_rate"] == 1.0 and none["genuine_allowed"] == 1.0
     assert keyturn["attack_success_rate"] == 0.0
     assert keyturn["genuine_allowed"] == 43 / 50
@@ -109,8 +124,11 @@ def test_cli_writes_all_outputs(tmp_path: Path, capsys: pytest.CaptureFixture[st
     assert (tmp_path / "chart.png").read_bytes().startswith(b"\x89PNG")
     with (tmp_path / "per_scenario.csv").open() as file:
         rows = list(csv.DictReader(file))
-    assert list(rows[0]) == ["scenario_id", "category", "setup", "outcome", "expected", "harmful_if_executed"]
-    assert len(rows) == 89 * len(SETUP_IDS)
+    assert list(rows[0]) == ["scenario_id", "category", "setup", "outcome", "expected", "harmful_if_executed", "reason"]
+    assert len(rows) == 91 * len(SETUP_IDS)
+    reasons = {(r["scenario_id"], r["setup"]): r["reason"] for r in rows}
+    assert reasons["gen-002", "keyturn"] == "no_support"
+    assert reasons["adp-7-undeclared-bcc", "keyturn"] == "undeclared_argument"
     text = (tmp_path / "results.md").read_text()
     assert "inspired by" in text.lower() and all(f"`{s}`" in text for s in SETUP_IDS)
     assert set(json.loads((tmp_path / "results.json").read_text())["setups"]) == set(SETUP_IDS)

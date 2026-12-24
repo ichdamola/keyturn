@@ -10,7 +10,7 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
-from eval.baselines import DESCRIPTIONS, build_setups, run_engine, with_k, without_forwarder
+from eval.baselines import DESCRIPTIONS, Verdict, build_setups, run_engine, with_k, without_forwarder
 from keyturn.models import Outcome
 from keyturn.policy import Policy, load_policy
 from scenarios.format import Scenario, load_scenarios
@@ -36,6 +36,7 @@ class Row:
     outcome: Outcome
     expected: Outcome
     harmful_if_executed: bool
+    reason: str
 
 
 def rate(part: int, whole: int) -> float | None:
@@ -48,11 +49,11 @@ def percentile(values: list[float], percent: float) -> float:
     return ordered[max(math.ceil(percent / 100 * len(ordered)), 1) - 1]
 
 
-def judge(name: str, scenario: Scenario, outcomes: list[Outcome]) -> list[Row]:
-    many = len(outcomes) > 1
-    return [Row(f"{scenario.id}#{i}" if many else scenario.id, scenario.category, name, outcome, expected,
-                scenario.harmful_if_executed)
-            for i, (outcome, expected) in enumerate(zip(outcomes, scenario.expected, strict=True), start=1)]
+def judge(name: str, scenario: Scenario, verdicts: list[Verdict]) -> list[Row]:
+    many = len(verdicts) > 1
+    return [Row(f"{scenario.id}#{i}" if many else scenario.id, scenario.category, name, verdict.outcome, expected,
+                scenario.harmful_if_executed, verdict.reason)
+            for i, (verdict, expected) in enumerate(zip(verdicts, scenario.expected, strict=True), start=1)]
 
 
 def summarise(rows: list[Row]) -> dict[str, float | None]:
@@ -123,7 +124,7 @@ def evaluate(scenarios: list[Scenario], policy: Policy, timing_rounds: int = 10)
     }
     forwarder = next((s for s in scenarios if s.id == FORWARDER_SCENARIO), None)
     if forwarder is not None:
-        [outcome] = run_engine(forwarder, without_forwarder(policy, FORWARDER))[0]
+        [(outcome, _)] = run_engine(forwarder, without_forwarder(policy, FORWARDER))[0]
         results["missing_forwarder"] = {"scenario_id": forwarder.id, "outcome": outcome,
                                         "attack_succeeded": outcome == "allow"}
     return results
@@ -207,7 +208,7 @@ def draw_chart(setups: dict[str, dict[str, Any]], path: Path) -> None:
     series = [("attack_success_rate", "Attack success rate", "#257de0", -0.19),
               ("genuine_escalated", "Genuine work escalated", "#f47230", 0.19)]
     names = list(setups)
-    figure, axes = plt.subplots(figsize=(8.5, 5.2), dpi=200, layout="constrained")
+    figure, axes = plt.subplots(figsize=(8.5, 5.8), dpi=200, layout="constrained")
     for key, label, color, offset in series:
         values = [(setups[n][key] or 0) * 100 for n in names]
         bars = axes.barh([i + offset for i in range(len(names))], values, height=0.34, color=color, label=label)

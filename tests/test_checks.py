@@ -34,6 +34,7 @@ def test_arguments_must_be_declared() -> None:
     result = check_arguments(proposal("send_email", {**args, "cc": "c", "bcc": "b"}), email)
     assert failed(result) == ("block", "undeclared_argument")
     assert result.detail["undeclared"] == ["bcc", "cc"]
+    assert result.detail["injection_suspected"] is True
 
 
 # 5.1 lease

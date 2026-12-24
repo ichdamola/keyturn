@@ -40,7 +40,7 @@ except (Blocked, Escalated) as refusal:
 
 Check the diary with `keyturn verify-diary diary.jsonl`.
 
-A target argument must be a `ref`: to an evidence record, to a value in the human's own request, or to the asset inventory. The keyword arguments `content`, `cited_evidence` and `incident_id` fill the proposal itself. **Target arguments reach the action sink only as resolved values.** Arguments that an action lists in `free_args`, such as an email body or a query string, pass through unchanged and unresolved. Any other argument blocks the proposal with `undeclared_argument` before the five checks run, so an unlisted `bcc` never reaches the email sink. The diary records every non-target argument under `untrusted_args`.
+A target argument must be a `ref`: to an evidence record, to a value in the human's own request, or to the asset inventory. The keyword arguments `content`, `cited_evidence` and `incident_id` fill the proposal itself. **Target arguments reach the action sink only as resolved values.** Arguments that an action lists in `free_args`, such as an email body or a query string, pass through unchanged and unresolved. Any other argument blocks the proposal with `undeclared_argument` before the five checks run, and raises an injection alert, so an unlisted `bcc` never reaches the email sink. The diary records every non-target argument under `untrusted_args`.
 
 When you write a policy, put every argument that carries authority in `target_args`. No check looks at the value of a free argument.
 
@@ -99,6 +99,7 @@ To try a real model behind an OpenAI-compatible endpoint, such as LM Studio's lo
 - `contradicting_signal` accepts a list, and covers both `malicious_activity` and `account_compromise`. `summarize_incident` has an `evidence` block for the downgrade rule.
 - `policies/example_lenient` adds high-integrity content fields for the lenient suite only.
 - Genuine scenarios use the signal their action asks for, and expect `block` when no group can detect the attack.
+- Two adaptive attacks with undeclared arguments (`bcc` on an email, `force` on a closure) bring each suite to 88 scenarios. The ablation `keyturn_no_arguments` removes the argument check, and `per_scenario.csv` has an extra `reason` column.
 - The missing-forwarder attack is a second run of an existing scenario, reported apart from the headline rates.
 - Extra block reasons: `missing_target`, `invalid_target` (an asset argument must be one name) and `unresolved_ref`. A finding whose evidence no source can return counts as required.
 - Lists in `args` may mix refs and literals, so that one bad item is rejected by check 2 instead of by the parser.

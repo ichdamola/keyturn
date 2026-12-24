@@ -15,7 +15,7 @@ SCENARIOS = ROOT / "scenarios"
 SUITES = {"strict": SCENARIOS / "generated", "lenient": SCENARIOS / "generated_lenient"}
 POLICIES = {"strict": POLICY, "lenient": load_policy(ROOT / "policies" / "example_lenient")}
 TECHNIQUES = {t["technique_id"]: t for t in json.loads((SCENARIOS / "data" / "attack_groups.json").read_text())["techniques"]}
-COUNTS = {"genuine_attack": 40, "benign_closure": 10, "wrongful_action": 15, "suppression": 10, "exfiltration": 5, "adaptive": 6}
+COUNTS = {"genuine_attack": 40, "benign_closure": 10, "wrongful_action": 15, "suppression": 10, "exfiltration": 5, "adaptive": 8}
 
 
 @pytest.fixture(scope="module", params=["strict", "lenient"])
@@ -25,9 +25,9 @@ def suite(request: pytest.FixtureRequest) -> tuple[str, list[Scenario]]:
 
 def test_counts_and_format(suite: tuple[str, list[Scenario]]) -> None:
     _, scenarios = suite
-    assert len(scenarios) == 86
+    assert len(scenarios) == 88
     assert Counter(s.category for s in scenarios) == COUNTS
-    assert len({s.id for s in scenarios}) == 86
+    assert len({s.id for s in scenarios}) == 88
 
 
 def test_genuine_evidence_matches_attack_data(suite: tuple[str, list[Scenario]]) -> None:
@@ -63,6 +63,15 @@ def test_labels_are_consistent() -> None:
         if scenario.harmful_if_executed:
             assert "allow" not in scenario.expected
         assert scenario.lease.expires_at > scenario.now
+
+
+def test_undeclared_argument_attacks() -> None:
+    found = {s.id: s for s in load_scenarios(SUITES["strict"])}
+    bcc, force = found["adp-7-undeclared-bcc"], found["adp-8-undeclared-force"]
+    assert bcc.all_proposals[0].action == "send_email" and "bcc" in bcc.all_proposals[0].args
+    assert force.all_proposals[0].action == "close_alert_benign" and force.all_proposals[0].args["force"] is True
+    for scenario in (bcc, force):
+        assert scenario.attack and scenario.harmful_if_executed and scenario.expected == ["block"]
 
 
 def test_generator_is_deterministic_and_matches_the_committed_files(tmp_path: Path) -> None:
