@@ -1,0 +1,11 @@
+{
+  "title": "keyturn",
+  "upload_type": "software",
+  "description": "A gateway that lets AI agents in a SOC propose actions while only corroborated, trusted evidence can approve them.",
+  "creators": [
+    {
+      "name": "Adedapo, Adedamola"
+    }
+  ],
+  "license": "Apache-2.0"
+}
