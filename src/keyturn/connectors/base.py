@@ -21,8 +21,8 @@ class WitnessSource(Protocol):
 class ActionSink(Protocol):
     """Executes allowed actions.
 
-    ``args`` holds the resolved targets plus the agent's other arguments, which are
-    untrusted. A sink must never let one of those decide who or what is acted on.
+    ``args`` holds the resolved targets plus the action's declared ``free_args``,
+    whose values are untrusted. A sink must never let one of those decide who or what is acted on.
     """
 
     def execute(self, action: str, args: dict) -> dict: ...

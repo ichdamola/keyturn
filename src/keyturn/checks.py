@@ -1,4 +1,7 @@
-"""The five checks. Every function here is pure: no writes, alerts or actions."""
+"""The five checks, and the argument check that runs before them.
+
+Every function here is pure: no writes, alerts or actions.
+"""
 
 from __future__ import annotations
 
@@ -26,6 +29,17 @@ def _ok(check: CheckName, reason: str = "ok", **detail: Any) -> CheckResult:
 
 def _fail(check: CheckName, outcome: Outcome, reason: str, **detail: Any) -> CheckResult:
     return CheckResult(check=check, passed=False, outcome_if_failed=outcome, reason=reason, detail=detail)
+
+
+# Before the five checks: declared arguments
+
+
+def check_arguments(proposal: Proposal, action_spec: ActionSpec) -> CheckResult:
+    """Reject arguments the policy does not name, so a sink never sees one nobody considered."""
+    undeclared = set(proposal.args) - set(action_spec.target_args) - set(action_spec.free_args)
+    if undeclared:
+        return _fail("arguments", "block", "undeclared_argument", undeclared=sorted(undeclared))
+    return _ok("arguments")
 
 
 # Check 1: lease

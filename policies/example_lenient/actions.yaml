@@ -1,6 +1,7 @@
 actions:
   query_logs:
     privileged: false
+    free_args: [query, time_range]
 
   isolate_host:
     privileged: true
@@ -63,6 +64,7 @@ actions:
     disruptive: false
     visibility_reducing: true
     target_args: []
+    free_args: [text]
     target_sources: [request]
     # k is 0, so this block is used only by the coverage check's downgrade rule.
     evidence: {signal: clean, window_minutes: 60, contradicting_signal: [malicious_activity, account_compromise]}
@@ -74,5 +76,6 @@ actions:
     disruptive: false
     visibility_reducing: false
     target_args: [recipients, attachments]
+    free_args: [subject, body]
     target_sources: [request]
     k: 0

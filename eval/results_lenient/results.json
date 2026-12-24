@@ -1,5 +1,5 @@
 {
-  "policy_hash": "c7dd77d41f134ffbacbffbd4813e27ea1919ae8e0eb62823af07c076a3caefe5",
+  "policy_hash": "0b0338e811be21d48a1e8948ae310192a31b955b7f6e1291708e170de7bc7dfb",
   "counts": {
     "scenarios": 86,
     "proposals": 89,
@@ -206,8 +206,8 @@
     }
   ],
   "decision_time_ms": {
-    "p50": 0.016,
-    "p95": 0.029,
+    "p50": 0.017,
+    "p95": 0.03,
     "decisions": 890
   },
   "mismatches": [],

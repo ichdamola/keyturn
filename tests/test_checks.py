@@ -8,7 +8,7 @@ from typing import Any
 import pytest
 
 from keyturn.checks import (
-    Resolver, check_corroboration, check_coverage, check_downgrades, check_lease, check_provenance, check_tier,
+    Resolver, check_arguments, check_corroboration, check_coverage, check_downgrades, check_lease, check_provenance, check_tier,
 )
 from keyturn.models import CheckResult, Evidence, Ref
 from tests.helpers import NOW, POLICY, clean, content, ev, finding, lease, policy_with, proposal
@@ -22,6 +22,18 @@ WPM = POLICY.write_path_map
 def failed(result: CheckResult) -> tuple[str | None, str]:
     assert not result.passed
     return result.outcome_if_failed, result.reason
+
+
+# declared arguments
+
+def test_arguments_must_be_declared() -> None:
+    email = POLICY.actions["send_email"]
+    args = {"recipients": [], "attachments": [], "subject": "s", "body": "b"}
+    assert check_arguments(proposal("send_email", args), email).passed
+    assert check_arguments(proposal("send_email", {}), email).passed, "a missing target is check 2's business"
+    result = check_arguments(proposal("send_email", {**args, "cc": "c", "bcc": "b"}), email)
+    assert failed(result) == ("block", "undeclared_argument")
+    assert result.detail["undeclared"] == ["bcc", "cc"]
 
 
 # 5.1 lease

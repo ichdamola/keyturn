@@ -92,6 +92,7 @@ class Engine:
                     now: datetime) -> Iterator[CheckResult]:
         """Yield check results in order. The caller stops at the first failure."""
         policy, wpm = self.policy, self.policy.write_path_map
+        yield checks.check_arguments(proposal, spec)
         yield checks.check_lease(proposal, lease, spec, now, None)
         if lease is None or not spec.privileged:
             return
@@ -143,7 +144,8 @@ class Engine:
                 for source in self.sources for finding in source.findings(incident_id)]
 
     def _untrusted_args(self, proposal: Proposal) -> dict[str, Any]:
-        """The agent's arguments that are not targets, exactly as given. No check has judged them."""
+        """The agent's arguments that are not targets, exactly as given. No check has judged
+        their values. In a blocked proposal they may include undeclared arguments."""
         spec = self.policy.actions.get(proposal.action)
         targets = spec.target_args if spec else []
         return {name: value for name, value in proposal.args.items() if name not in targets}

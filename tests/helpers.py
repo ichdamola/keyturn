@@ -29,6 +29,11 @@ def policy_with(**files: Any) -> Policy:
     return Policy.from_dicts(raw)
 
 
+def declaring(action: str, *free_args: str, **changes: Any) -> Policy:
+    """The example policy with one action's ``free_args`` (and other settings) replaced."""
+    return policy_with(actions=lambda d: d["actions"][action].update(free_args=list(free_args), **changes))
+
+
 def ev(evidence_id: str, field: str = "edr.process.start", asset: str = "wkstn-07",
        signal: str = "malicious_activity", minutes_ago: int = 5, **value: Any) -> Evidence:
     return Evidence(evidence_id=evidence_id, source=field.split(".")[0], field=field, asset=asset,

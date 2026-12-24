@@ -70,10 +70,12 @@ def tool_schemas(policy: Policy) -> list[dict[str, Any]]:
         "parameters": {
             "type": "object",
             "properties": {
-                arg: {"type": "array", "items": ref} if arg in ("recipients", "attachments") else ref
-                for arg in spec.target_args
+                **{arg: {"type": "array", "items": ref} if arg in ("recipients", "attachments") else ref
+                   for arg in spec.target_args},
+                **{arg: {"type": "string"} for arg in spec.free_args},
             },
             "required": spec.target_args,
+            "additionalProperties": False,
         },
         "allowed_reference_kinds": spec.target_sources,
     } for name, spec in policy.actions.items()]

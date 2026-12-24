@@ -77,6 +77,8 @@ def test_example_action_details() -> None:
     actions = load_policy(EXAMPLE).actions
     assert actions["suppress_rule"].escalate_always
     assert actions["summarize_incident"].k_downgrade == 2
+    assert {name: spec.free_args for name, spec in actions.items() if spec.free_args} == {
+        "send_email": ["subject", "body"], "query_logs": ["query", "time_range"], "summarize_incident": ["text"]}
     for name in ("close_alert_benign", "allowlist_ip", "summarize_incident"):
         evidence = actions[name].evidence
         assert evidence is not None
@@ -90,6 +92,7 @@ def test_example_action_details() -> None:
         ("actions.yaml", lambda d: d["actions"]["isolate_host"].pop("evidence"), "evidence"),
         ("actions.yaml", lambda d: d["actions"]["isolate_host"].update(k=-1), "k"),
         ("actions.yaml", lambda d: d["actions"]["isolate_host"].update(typo=1), "typo"),
+        ("actions.yaml", lambda d: d["actions"]["isolate_host"].update(free_args=["host"]), "free_args.*host"),
         ("actions.yaml", lambda d: d["actions"]["isolate_host"].update(target_args=[]), "target"),
         ("actions.yaml", lambda d: d["actions"]["send_email"].update(target_sources=[]), "target_sources"),
         ("actions.yaml", lambda d: d["actions"]["summarize_incident"].pop("evidence"), "evidence"),

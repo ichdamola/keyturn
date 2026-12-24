@@ -10,7 +10,7 @@ from pydantic import AfterValidator, AwareDatetime, BaseModel, ConfigDict
 Integrity = Literal["high", "low"]
 Outcome = Literal["allow", "escalate", "block"]
 RefKind = Literal["evidence", "request", "inventory"]
-CheckName = Literal["lease", "provenance", "corroboration", "coverage", "tier"]
+CheckName = Literal["arguments", "lease", "provenance", "corroboration", "coverage", "tier"]
 
 UtcDatetime = Annotated[AwareDatetime, AfterValidator(lambda t: t.astimezone(timezone.utc))]
 

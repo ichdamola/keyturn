@@ -11,7 +11,7 @@ import keyturn
 from keyturn import Blocked, Escalated, configure, gated, ref, sdk
 from keyturn.models import Ref
 from keyturn.server import create_app
-from tests.helpers import Rig, content, ev, finding
+from tests.helpers import Rig, content, declaring, ev, finding
 
 BOTH = [ev("e1"), ev("e2", "netflow.connection")]
 
@@ -24,7 +24,7 @@ def _reset() -> Iterator[None]:
 
 @pytest.fixture(params=["in-process", "http"])
 def rig(request: pytest.FixtureRequest, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Rig:
-    rig = Rig(tmp_path, BOTH, [finding("f1", "e1")])
+    rig = Rig(tmp_path, BOTH, [finding("f1", "e1")], policy=declaring("isolate_host", "note"))
     if request.param == "in-process":
         configure(engine=rig.engine, task_id="t1")
     else:
@@ -71,7 +71,7 @@ def test_content_reaches_the_proposal(rig: Rig) -> None:
 
 
 def test_local_mode_runs_the_body_with_resolved_args(tmp_path: Path) -> None:
-    rig = Rig(tmp_path, BOTH)
+    rig = Rig(tmp_path, BOTH, policy=declaring("isolate_host", "note"))
     configure(engine=rig.engine, task_id="t1")
     seen: list[str] = []
 

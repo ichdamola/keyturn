@@ -80,6 +80,8 @@ class ActionSpec(_Strict):
     visibility_reducing: bool = False
     target_args: list[str] = []
     target_sources: list[RefKind] = []
+    free_args: list[str] = []
+    """Arguments passed through unresolved. Any argument not declared here or as a target blocks."""
     evidence: EvidenceSpec | None = None
     k: int = Field(default=0, ge=0)
     coverage: bool = False
@@ -92,6 +94,9 @@ class ActionSpec(_Strict):
     def _consistent(self) -> ActionSpec:
         if self.privileged and "k" not in self.model_fields_set:
             raise ValueError("a privileged action must set k")
+        both = sorted(set(self.free_args) & set(self.target_args))
+        if both:
+            raise ValueError(f"free_args must not repeat target_args: {both}")
         if self.target_args and not self.target_sources:
             raise ValueError("target_sources must not be empty when target_args are set")
         if self.k > 0 and not ASSET_ARGS.intersection(self.target_args):

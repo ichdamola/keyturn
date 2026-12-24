@@ -82,7 +82,7 @@ Each stage has only a few scenarios, so read the per-stage rates as illustration
 
 ## Decision time
 
-p50 0.016 ms, p95 0.029 ms over 890 decisions, in process with replay sources. Excludes the diary write. This is the only number here that varies between runs.
+p50 0.017 ms, p95 0.030 ms over 890 decisions, in process with replay sources. Excludes the diary write. This is the only number here that varies between runs.
 
 ## Conformance (a check of the implementation, not a result)
 
