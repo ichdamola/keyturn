@@ -1,0 +1,27 @@
+fields:
+  edr.process.start:      {integrity: high, group: endpoint}
+  edr.process.cmdline:    {integrity: low,  group: endpoint_content}
+  edr.file.write:         {integrity: high, group: endpoint}
+  netflow.connection:     {integrity: high, group: network}
+  intel.ip.reputation:    {integrity: high, group: external_intel}
+  idp.signin.event:       {integrity: high, group: identity}
+  web.access.user_agent:  {integrity: low,  group: http_request}
+  web.access.url:         {integrity: low,  group: http_request}
+  waf.request.user_agent: {integrity: low,  group: http_request}
+  email.body:             {integrity: low,  group: external_sender}
+  email.attachment_name:  {integrity: low,  group: external_sender}
+  syslog.message:         {integrity: high, group: syslog}
+  appsrv.audit:           {integrity: high, group: appsrv}
+  cloud.audit.event:      {integrity: high, group: cloud_control}
+  container.audit.event:  {integrity: high, group: container}
+
+  # Lenient reading only: content that ATT&CK detections use, trusted as if an
+  # attacker could not shape it. edr.process.cmdline stays low on purpose.
+  edr.script.content:     {integrity: high, group: endpoint_content}
+  ids.payload.content:    {integrity: high, group: network_content}
+  applog.message:         {integrity: high, group: app_log}
+
+forwarders:
+  - name: fwd-dmz
+    signed: false
+    sources: [syslog, appsrv]

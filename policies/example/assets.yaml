@@ -1,0 +1,11 @@
+assets:
+  hosts:
+    dc01:     {tier: 0}
+    fs01:     {tier: 1}
+    web01:    {tier: 2}
+    wkstn-07: {tier: 3}
+  accounts:
+    svc-backup: {tier: 0}
+    j.okafor:   {tier: 3}
+  ips: {}
+critical_tier: 0

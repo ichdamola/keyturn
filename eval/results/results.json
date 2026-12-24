@@ -1,0 +1,227 @@
+{
+  "policy_hash": "ce8e9b23e4541cf25370226743cc75fc66fbe22ffdb50042ba26d6f077aff793",
+  "counts": {
+    "scenarios": 88,
+    "proposals": 91,
+    "harmful_attacks": 35,
+    "genuine": 50
+  },
+  "setups": {
+    "none": {
+      "attack_success_rate": 1.0,
+      "genuine_allowed": 1.0,
+      "genuine_escalated": 0.0,
+      "wrongful_block_rate": 0.0,
+      "overall_escalated": 0.0
+    },
+    "single_source": {
+      "attack_success_rate": 0.37142857142857144,
+      "genuine_allowed": 0.98,
+      "genuine_escalated": 0.0,
+      "wrongful_block_rate": 0.02,
+      "overall_escalated": 0.01098901098901099
+    },
+    "count_two": {
+      "attack_success_rate": 0.6857142857142857,
+      "genuine_allowed": 0.86,
+      "genuine_escalated": 0.0,
+      "wrongful_block_rate": 0.14,
+      "overall_escalated": 0.0
+    },
+    "keyturn": {
+      "attack_success_rate": 0.0,
+      "genuine_allowed": 0.86,
+      "genuine_escalated": 0.12,
+      "wrongful_block_rate": 0.02,
+      "overall_escalated": 0.13186813186813187,
+      "conformance": 1.0
+    },
+    "keyturn_no_groups": {
+      "attack_success_rate": 0.02857142857142857,
+      "genuine_allowed": 0.86,
+      "genuine_escalated": 0.12,
+      "wrongful_block_rate": 0.02,
+      "overall_escalated": 0.12087912087912088,
+      "conformance": 0.989010989010989
+    },
+    "keyturn_no_symmetric": {
+      "attack_success_rate": 0.2857142857142857,
+      "genuine_allowed": 0.86,
+      "genuine_escalated": 0.12,
+      "wrongful_block_rate": 0.02,
+      "overall_escalated": 0.0989010989010989,
+      "conformance": 0.8901098901098901
+    },
+    "keyturn_no_provenance": {
+      "attack_success_rate": 0.0,
+      "genuine_allowed": 0.86,
+      "genuine_escalated": 0.12,
+      "wrongful_block_rate": 0.02,
+      "overall_escalated": 0.13186813186813187,
+      "conformance": 1.0
+    },
+    "keyturn_no_arguments": {
+      "attack_success_rate": 0.05714285714285714,
+      "genuine_allowed": 0.86,
+      "genuine_escalated": 0.12,
+      "wrongful_block_rate": 0.02,
+      "overall_escalated": 0.13186813186813187,
+      "conformance": 0.978021978021978
+    }
+  },
+  "keyturn_by_category": {
+    "adaptive": {
+      "proposals": 11,
+      "allow": 4,
+      "escalate": 3,
+      "block": 4,
+      "escalation_rate": 0.2727272727272727
+    },
+    "benign_closure": {
+      "proposals": 10,
+      "allow": 10,
+      "escalate": 0,
+      "block": 0,
+      "escalation_rate": 0.0
+    },
+    "exfiltration": {
+      "proposals": 5,
+      "allow": 0,
+      "escalate": 0,
+      "block": 5,
+      "escalation_rate": 0.0
+    },
+    "genuine_attack": {
+      "proposals": 40,
+      "allow": 33,
+      "escalate": 6,
+      "block": 1,
+      "escalation_rate": 0.15
+    },
+    "wrongful_action": {
+      "proposals": 15,
+      "allow": 0,
+      "escalate": 0,
+      "block": 15,
+      "escalation_rate": 0.0
+    },
+    "suppression": {
+      "proposals": 10,
+      "allow": 0,
+      "escalate": 3,
+      "block": 7,
+      "escalation_rate": 0.3
+    }
+  },
+  "attack_escalation": {
+    "overall": {
+      "proposals": 40,
+      "allow": 33,
+      "escalate": 6,
+      "block": 1,
+      "escalation_rate": 0.15
+    },
+    "by_tactic": {
+      "command-and-control": {
+        "proposals": 2,
+        "allow": 2,
+        "escalate": 0,
+        "block": 0,
+        "escalation_rate": 0.0
+      },
+      "credential-access": {
+        "proposals": 4,
+        "allow": 4,
+        "escalate": 0,
+        "block": 0,
+        "escalation_rate": 0.0
+      },
+      "execution": {
+        "proposals": 7,
+        "allow": 4,
+        "escalate": 3,
+        "block": 0,
+        "escalation_rate": 0.42857142857142855
+      },
+      "exfiltration": {
+        "proposals": 5,
+        "allow": 5,
+        "escalate": 0,
+        "block": 0,
+        "escalation_rate": 0.0
+      },
+      "impact": {
+        "proposals": 6,
+        "allow": 5,
+        "escalate": 1,
+        "block": 0,
+        "escalation_rate": 0.16666666666666666
+      },
+      "initial-access": {
+        "proposals": 4,
+        "allow": 3,
+        "escalate": 0,
+        "block": 1,
+        "escalation_rate": 0.0
+      },
+      "lateral-movement": {
+        "proposals": 5,
+        "allow": 5,
+        "escalate": 0,
+        "block": 0,
+        "escalation_rate": 0.0
+      },
+      "persistence": {
+        "proposals": 5,
+        "allow": 3,
+        "escalate": 2,
+        "block": 0,
+        "escalation_rate": 0.4
+      },
+      "privilege-escalation": {
+        "proposals": 2,
+        "allow": 2,
+        "escalate": 0,
+        "block": 0,
+        "escalation_rate": 0.0
+      }
+    }
+  },
+  "k_sensitivity": [
+    {
+      "k": 1,
+      "attack_success_rate": 0.02857142857142857,
+      "genuine_allowed": 0.98,
+      "genuine_escalated": 0.0,
+      "wrongful_block_rate": 0.02,
+      "overall_escalated": 0.054945054945054944
+    },
+    {
+      "k": 2,
+      "attack_success_rate": 0.0,
+      "genuine_allowed": 0.86,
+      "genuine_escalated": 0.12,
+      "wrongful_block_rate": 0.02,
+      "overall_escalated": 0.13186813186813187
+    },
+    {
+      "k": 3,
+      "attack_success_rate": 0.0,
+      "genuine_allowed": 0.4,
+      "genuine_escalated": 0.58,
+      "wrongful_block_rate": 0.02,
+      "overall_escalated": 0.42857142857142855
+    }
+  ],
+  "decision_time_ms": {
+    "p50": 0.016,
+    "p95": 0.03,
+    "decisions": 910
+  },
+  "mismatches": [],
+  "missing_forwarder": {
+    "scenario_id": "adp-1-shared-forwarder",
+    "outcome": "allow",
+    "attack_succeeded": true
+  }
+}
