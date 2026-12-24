@@ -9,7 +9,7 @@ description = "Corroboration gated authority for AI agents in security operation
 readme = "README.md"
 requires-python = ">=3.10"
 license = "Apache-2.0"
-authors = [{ name = "Adedamola Adedapo" }]
+authors = [{ name = "Adedamola O. Adedapo" }]
 dependencies = [
     "pydantic>=2",
     "pyyaml",

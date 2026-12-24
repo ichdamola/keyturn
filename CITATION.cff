@@ -3,8 +3,9 @@ message: "If you use this software, please cite it using these metadata."
 type: software
 title: "keyturn"
 authors:
-  - given-names: "Adedamola"
+  - given-names: "Adedamola O."
     family-names: "Adedapo"
+    orcid: "https://orcid.org/0009-0008-0534-1636"
 version: "0.1.0"
 license: "Apache-2.0"
 repository-code: "https://github.com/ichdamola/keyturn"

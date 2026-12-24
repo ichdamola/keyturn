@@ -4,7 +4,8 @@
   "description": "A gateway that lets AI agents in a SOC propose actions while only corroborated, trusted evidence can approve them.",
   "creators": [
     {
-      "name": "Adedapo, Adedamola"
+      "name": "Adedapo, Adedamola O.",
+      "orcid": "0009-0008-0534-1636"
     }
   ],
   "license": "Apache-2.0"
