@@ -1,0 +1,15 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "keyturn"
+version = "0.0.1"
+description = "Corroboration gated authority for AI agents in security operations centres"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+authors = [{ name = "Adedamola Adedapo" }]
+
+[project.urls]
+Homepage = "https://github.com/ichdamola/keyturn"
